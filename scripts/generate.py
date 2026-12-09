@@ -295,7 +295,9 @@ def param_description(resource: str, name: str, p: dict) -> str:
 
 
 def tool_docstring(resource: str, spec: dict) -> str:
-    lines = [f"Search AU Core {resource} (AU Core 3.0.0-preview1 Responder, support: {spec['expectation']})."]
+    lines = [f"Search AU Core {resource}. AU Core 3.0.0-preview1 Responder support for {resource} is "
+             f"{spec['expectation']}" + ("." if spec["expectation"] == "SHALL" else
+                                         ", so a server may not offer it; if it does, the searches below apply.")]
     lines.append("")
     lines.append("Only these parameter combinations are allowed (other combinations are rejected):")
     order = {"SHALL": 0, "SHOULD": 1, "MAY": 2}
@@ -443,16 +445,20 @@ def emit_markdown(spec: dict, rest: list[dict], cs: dict) -> str:
         "",
         "## Tools",
         "",
-        "| Tool | Purpose |",
-        "|---|---|",
+        "**AU Core resource support** says whether an AU Core Responder has to support the resource type at all. "
+        "Patient is SHALL. Every other resource is SHOULD, and a Responder must support at least one of them. Once a "
+        "Responder supports a resource, each of its searches has its own grade, listed in that tool's section below.",
+        "",
+        "| Tool | Purpose | AU Core resource support |",
+        "|---|---|---|",
     ]
     searchable = [(r, rs) for r, rs in spec.items() if "search-type" in rs["interactions"] and rs["searches"]]
     for r, rs in searchable:
-        md.append(f"| [`search_{snake(r)}`](#search_{snake(r)}) | Search {r} ({rs['expectation']}) |")
+        md.append(f"| [`search_{snake(r)}`](#search_{snake(r)}) | Search {r} | {rs['expectation']} |")
     md += [
-        "| `read_resource` | Read any AU Core resource by type and id |",
-        "| `next_page` | Follow a Bundle `next` link (only on the configured server) |",
-        "| `conformance_report` | Compare the target's `/metadata` with the AU Core Responder |",
+        "| `read_resource` | Read any AU Core resource by type and id | – |",
+        "| `next_page` | Follow a Bundle `next` link (only on the configured server) | – |",
+        "| `conformance_report` | Compare the target's `/metadata` with the AU Core Responder | – |",
         "",
         "Referenced only (the Responder CapabilityStatement defines no interactions for these, so there is no tool): "
         + ", ".join(r for r, rs in spec.items() if not rs["interactions"]) + ".",

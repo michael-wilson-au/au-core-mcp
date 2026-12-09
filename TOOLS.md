@@ -12,31 +12,33 @@ Narrative constraints are copied verbatim and sorted into three buckets:
 
 ## Tools
 
-| Tool | Purpose |
-|---|---|
-| [`search_allergy_intolerance`](#search_allergy_intolerance) | Search AllergyIntolerance (SHOULD) |
-| [`search_composition`](#search_composition) | Search Composition (SHOULD) |
-| [`search_condition`](#search_condition) | Search Condition (SHOULD) |
-| [`search_diagnostic_report`](#search_diagnostic_report) | Search DiagnosticReport (SHOULD) |
-| [`search_document_reference`](#search_document_reference) | Search DocumentReference (SHOULD) |
-| [`search_encounter`](#search_encounter) | Search Encounter (SHOULD) |
-| [`search_endpoint`](#search_endpoint) | Search Endpoint (SHOULD) |
-| [`search_healthcare_service`](#search_healthcare_service) | Search HealthcareService (SHOULD) |
-| [`search_immunization`](#search_immunization) | Search Immunization (SHOULD) |
-| [`search_location`](#search_location) | Search Location (SHOULD) |
-| [`search_medication_dispense`](#search_medication_dispense) | Search MedicationDispense (SHOULD) |
-| [`search_medication_request`](#search_medication_request) | Search MedicationRequest (SHOULD) |
-| [`search_medication_statement`](#search_medication_statement) | Search MedicationStatement (SHOULD) |
-| [`search_observation`](#search_observation) | Search Observation (SHOULD) |
-| [`search_organization`](#search_organization) | Search Organization (SHOULD) |
-| [`search_patient`](#search_patient) | Search Patient (SHALL) |
-| [`search_practitioner`](#search_practitioner) | Search Practitioner (SHOULD) |
-| [`search_practitioner_role`](#search_practitioner_role) | Search PractitionerRole (SHOULD) |
-| [`search_procedure`](#search_procedure) | Search Procedure (SHOULD) |
-| [`search_related_person`](#search_related_person) | Search RelatedPerson (SHOULD) |
-| `read_resource` | Read any AU Core resource by type and id |
-| `next_page` | Follow a Bundle `next` link (only on the configured server) |
-| `conformance_report` | Compare the target's `/metadata` with the AU Core Responder |
+**AU Core resource support** says whether an AU Core Responder has to support the resource type at all. Patient is SHALL. Every other resource is SHOULD, and a Responder must support at least one of them. Once a Responder supports a resource, each of its searches has its own grade, listed in that tool's section below.
+
+| Tool | Purpose | AU Core resource support |
+|---|---|---|
+| [`search_allergy_intolerance`](#search_allergy_intolerance) | Search AllergyIntolerance | SHOULD |
+| [`search_composition`](#search_composition) | Search Composition | SHOULD |
+| [`search_condition`](#search_condition) | Search Condition | SHOULD |
+| [`search_diagnostic_report`](#search_diagnostic_report) | Search DiagnosticReport | SHOULD |
+| [`search_document_reference`](#search_document_reference) | Search DocumentReference | SHOULD |
+| [`search_encounter`](#search_encounter) | Search Encounter | SHOULD |
+| [`search_endpoint`](#search_endpoint) | Search Endpoint | SHOULD |
+| [`search_healthcare_service`](#search_healthcare_service) | Search HealthcareService | SHOULD |
+| [`search_immunization`](#search_immunization) | Search Immunization | SHOULD |
+| [`search_location`](#search_location) | Search Location | SHOULD |
+| [`search_medication_dispense`](#search_medication_dispense) | Search MedicationDispense | SHOULD |
+| [`search_medication_request`](#search_medication_request) | Search MedicationRequest | SHOULD |
+| [`search_medication_statement`](#search_medication_statement) | Search MedicationStatement | SHOULD |
+| [`search_observation`](#search_observation) | Search Observation | SHOULD |
+| [`search_organization`](#search_organization) | Search Organization | SHOULD |
+| [`search_patient`](#search_patient) | Search Patient | SHALL |
+| [`search_practitioner`](#search_practitioner) | Search Practitioner | SHOULD |
+| [`search_practitioner_role`](#search_practitioner_role) | Search PractitionerRole | SHOULD |
+| [`search_procedure`](#search_procedure) | Search Procedure | SHOULD |
+| [`search_related_person`](#search_related_person) | Search RelatedPerson | SHOULD |
+| `read_resource` | Read any AU Core resource by type and id | – |
+| `next_page` | Follow a Bundle `next` link (only on the configured server) | – |
+| `conformance_report` | Compare the target's `/metadata` with the AU Core Responder | – |
 
 Referenced only (the Responder CapabilityStatement defines no interactions for these, so there is no tool): CareTeam, Device, Specimen.
 

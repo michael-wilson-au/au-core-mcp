@@ -23,7 +23,7 @@ async def search_allergy_intolerance(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core AllergyIntolerance (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core AllergyIntolerance. AU Core 3.0.0-preview1 Responder support for AllergyIntolerance is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - patient (SHALL)
@@ -56,7 +56,7 @@ async def search_composition(
     author: Annotated[str | None, Field(description="FHIR `author` (reference). Format: Type/id.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Composition (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core Composition. AU Core 3.0.0-preview1 Responder support for Composition is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - patient (SHALL)
@@ -93,7 +93,7 @@ async def search_condition(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Condition (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core Condition. AU Core 3.0.0-preview1 Responder support for Condition is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - patient (SHALL)
@@ -139,7 +139,7 @@ async def search_diagnostic_report(
     status: Annotated[str | None, Field(description="FHIR `status` (token). Format: code or system|code.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core DiagnosticReport (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core DiagnosticReport. AU Core 3.0.0-preview1 Responder support for DiagnosticReport is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - _id (SHALL)
@@ -185,7 +185,7 @@ async def search_document_reference(
     period: Annotated[str | list[str] | None, Field(description="FHIR `period` (date). Precise to the second with offset, e.g. ge2025-01-01T00:00:00+10:00. Optional prefix: gt, lt, ge, le. Give a list for AND (e.g. a date range).")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core DocumentReference (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core DocumentReference. AU Core 3.0.0-preview1 Responder support for DocumentReference is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - patient (SHALL)
@@ -231,7 +231,7 @@ async def search_encounter(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Encounter (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core Encounter. AU Core 3.0.0-preview1 Responder support for Encounter is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - date + patient (SHALL)
@@ -275,7 +275,7 @@ async def search_endpoint(
     name: Annotated[str | None, Field(description="FHIR `name` (string).")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Endpoint (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core Endpoint. AU Core 3.0.0-preview1 Responder support for Endpoint is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - _id (SHOULD)
@@ -307,7 +307,7 @@ async def search_healthcare_service(
     service_type: Annotated[str | None, Field(description="FHIR `service-type` (token). Format: code or system|code.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core HealthcareService (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core HealthcareService. AU Core 3.0.0-preview1 Responder support for HealthcareService is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - name (SHALL)
@@ -338,7 +338,7 @@ async def search_immunization(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Immunization (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core Immunization. AU Core 3.0.0-preview1 Responder support for Immunization is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - patient (SHALL)
@@ -374,7 +374,7 @@ async def search_location(
     address_postalcode: Annotated[str | None, Field(description="FHIR `address-postalcode` (string).")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Location (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core Location. AU Core 3.0.0-preview1 Responder support for Location is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - name (SHALL)
@@ -407,7 +407,7 @@ async def search_medication_dispense(
     include: Annotated[Literal["MedicationDispense:medication"] | None, Field(description="_include")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core MedicationDispense (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core MedicationDispense. AU Core 3.0.0-preview1 Responder support for MedicationDispense is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - patient (SHALL)
@@ -449,7 +449,7 @@ async def search_medication_request(
     include: Annotated[Literal["MedicationRequest:medication"] | None, Field(description="_include")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core MedicationRequest (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core MedicationRequest. AU Core 3.0.0-preview1 Responder support for MedicationRequest is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - patient (SHALL)
@@ -500,7 +500,7 @@ async def search_medication_statement(
     include: Annotated[Literal["MedicationStatement:medication"] | None, Field(description="_include")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core MedicationStatement (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core MedicationStatement. AU Core 3.0.0-preview1 Responder support for MedicationStatement is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - patient (SHALL)
@@ -547,7 +547,7 @@ async def search_observation(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Observation (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core Observation. AU Core 3.0.0-preview1 Responder support for Observation is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - patient + category (SHALL)
@@ -590,7 +590,7 @@ async def search_organization(
     id: Annotated[str | None, Field(description="FHIR `_id` (token). A resource id.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Organization (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core Organization. AU Core 3.0.0-preview1 Responder support for Organization is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - identifier (SHALL)
@@ -627,7 +627,7 @@ async def search_patient(
     gender_identity: Annotated[str | None, Field(description="FHIR `gender-identity` (token). Format: code or system|code.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Patient (AU Core 3.0.0-preview1 Responder, support: SHALL).
+    """Search AU Core Patient. AU Core 3.0.0-preview1 Responder support for Patient is SHALL.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - _id (SHALL)
@@ -675,7 +675,7 @@ async def search_practitioner(
     name: Annotated[str | None, Field(description="FHIR `name` (string).")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Practitioner (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core Practitioner. AU Core 3.0.0-preview1 Responder support for Practitioner is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - identifier (SHALL)
@@ -711,7 +711,7 @@ async def search_practitioner_role(
     include: Annotated[Literal["PractitionerRole:practitioner"] | None, Field(description="_include")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core PractitionerRole (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core PractitionerRole. AU Core 3.0.0-preview1 Responder support for PractitionerRole is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - identifier (SHALL)
@@ -754,7 +754,7 @@ async def search_procedure(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Procedure (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core Procedure. AU Core 3.0.0-preview1 Responder support for Procedure is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - patient (SHALL)
@@ -795,7 +795,7 @@ async def search_related_person(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core RelatedPerson (AU Core 3.0.0-preview1 Responder, support: SHOULD).
+    """Search AU Core RelatedPerson. AU Core 3.0.0-preview1 Responder support for RelatedPerson is SHOULD, so a server may not offer it; if it does, the searches below apply.
 
     Only these parameter combinations are allowed (other combinations are rejected):
       - patient (SHALL)
