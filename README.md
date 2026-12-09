@@ -32,12 +32,9 @@ The full catalogue of tools, searches, rules and narrative is in **[TOOLS.md](TO
 Requires Python 3.11+, Git and [uv](https://docs.astral.sh/uv/). On Windows you can install uv with
 `winget install astral-sh.uv`; open a new terminal afterwards so `uv` is on your PATH.
 
-Clone the repository into a short path. On Windows a deeply nested folder can make the clone fail with
-"Filename too long"; if it does, clone somewhere shorter (such as `C:\mcp`) or run `git config --global core.longpaths true`.
-
 ```powershell
-git clone https://github.com/michael-wilson-au/au-core-mcp.git C:\mcp\au-core-mcp
-cd C:\mcp\au-core-mcp
+git clone https://github.com/michael-wilson-au/au-core-mcp.git
+cd au-core-mcp
 uv sync
 $env:FHIR_BASE_URL = "https://your-au-core-server/fhir"
 $env:FHIR_BEARER_TOKEN = "optional-token"
@@ -58,7 +55,7 @@ Add the following to `claude_desktop_config.json` (Settings → Developer → Ed
   "mcpServers": {
     "au-core": {
       "command": "uv",
-      "args": ["run", "--directory", "C:/mcp/au-core-mcp", "au-core-mcp"],
+      "args": ["run", "--directory", "C:/path/to/au-core-mcp", "au-core-mcp"],
       "env": { "FHIR_BASE_URL": "https://your-au-core-server/fhir" }
     }
   }
@@ -68,33 +65,23 @@ Add the following to `claude_desktop_config.json` (Settings → Developer → Ed
 ### Claude Code
 
 ```powershell
-claude mcp add au-core --scope user --env FHIR_BASE_URL=https://your-au-core-server/fhir -- uv run --directory C:/mcp/au-core-mcp au-core-mcp
+claude mcp add au-core --scope user --env FHIR_BASE_URL=https://your-au-core-server/fhir -- uv run --directory C:/path/to/au-core-mcp au-core-mcp
 claude mcp get au-core
 ```
 
-- `--scope user` makes the server available in every project. Without it, Claude Code registers the server only for
-  the folder you ran the command in.
-- Use the folder you cloned into for `--directory`.
-- `claude mcp get au-core` should report the status as Connected. The tools appear in Claude Code sessions started
-  after you add the server.
-- If `claude` is not recognised (for example, you only have the Claude desktop app), install the
-  [Claude Code CLI](https://code.claude.com/docs/en/setup) or add the server from a Claude Code session.
+`--scope user` makes the server available in every project; without it, it works only in the current folder.
+`claude mcp get` should show Connected. Start a new session to use the tools.
 
-To try it against the public Sparked AU Core test server, use
-`FHIR_BASE_URL=https://smile.sparked-fhir.com/aucore/fhir/DEFAULT`. Sparked's `/metadata` does not declare that it
-instantiates the AU Core Responder, so `conformance_report` shows a warning there; the searches still work.
+To try it, use the public Sparked AU Core test server: `https://smile.sparked-fhir.com/aucore/fhir/DEFAULT`.
 
 ## Demo prompts
 
 1. *"Run the AU Core conformance report for the connected server. Which SHALL capabilities are missing?"*
-2. *"Find the patient with IHI 8003608833357361 and summarise their active conditions and allergies."*
+2. *"Find the patient with IHI 8003608000311621 and summarise their active conditions and allergies."*
 3. *"Show this patient's vital signs from the last two years, and their most recent blood pressure."*
 4. *"What medications is this patient currently prescribed? Resolve any referenced Medication resources."*
 5. *"Search observations for this patient by both category and code."* The tool rejects this combination, and
    you can watch the LLM correct itself using the allowed list.
-
-The IHI in prompt 2 is not on the Sparked server. There, use patient id `howe-deangelo` (Medicare number
-`49516512111`) instead: it has conditions, allergies, medications, observations and encounters.
 
 ## How it is built
 
