@@ -72,8 +72,6 @@ claude mcp get au-core
 `--scope user` makes the server available in every project; without it, it works only in the current folder.
 `claude mcp get` should show Connected. Start a new session to use the tools.
 
-To try it, use the public Sparked AU Core test server: `https://smile.sparked-fhir.com/aucore/fhir/DEFAULT`.
-
 ## Demo prompts
 
 1. *"Run the AU Core conformance report for the connected server. Which SHALL capabilities are missing?"*
