@@ -29,9 +29,12 @@ The full catalogue of tools, searches, rules and narrative is in **[TOOLS.md](TO
 
 ## Run it
 
-Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.11+, Git and [uv](https://docs.astral.sh/uv/). On Windows you can install uv with
+`winget install astral-sh.uv`; open a new terminal afterwards so `uv` is on your PATH.
 
 ```powershell
+git clone https://github.com/michael-wilson-au/au-core-mcp.git
+cd au-core-mcp
 uv sync
 $env:FHIR_BASE_URL = "https://your-au-core-server/fhir"
 $env:FHIR_BEARER_TOKEN = "optional-token"
@@ -62,13 +65,17 @@ Add the following to `claude_desktop_config.json` (Settings → Developer → Ed
 ### Claude Code
 
 ```powershell
-claude mcp add au-core --env FHIR_BASE_URL=https://your-au-core-server/fhir -- uv run --directory C:/path/to/au-core-mcp au-core-mcp
+claude mcp add au-core --scope user --env FHIR_BASE_URL=https://your-au-core-server/fhir -- uv run --directory C:/path/to/au-core-mcp au-core-mcp
+claude mcp get au-core
 ```
+
+`--scope user` makes the server available in every project; without it, it works only in the current folder.
+`claude mcp get` should show Connected. Start a new session to use the tools.
 
 ## Demo prompts
 
 1. *"Run the AU Core conformance report for the connected server. Which SHALL capabilities are missing?"*
-2. *"Find the patient with IHI 8003608833357361 and summarise their active conditions and allergies."*
+2. *"Find the patient with IHI 8003608000311621 and summarise their active conditions and allergies."*
 3. *"Show this patient's vital signs from the last two years, and their most recent blood pressure."*
 4. *"What medications is this patient currently prescribed? Resolve any referenced Medication resources."*
 5. *"Search observations for this patient by both category and code."* The tool rejects this combination, and
