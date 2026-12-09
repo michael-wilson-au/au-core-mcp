@@ -10,8 +10,9 @@ Built at the HL7 Australia FHIR Connectathon, December 2026.
 ## What it does
 
 - **One search tool per AU Core resource**: 20 tools in total, such as `search_patient`, `search_condition` and `search_observation`. Each tool accepts only the
-  parameter combinations the CapabilityStatement defines. Anything else is rejected with an error that lists the
-  allowed combinations and their SHALL/SHOULD/MAY grades, so the LLM can correct itself and try again.
+  parameter combinations the CapabilityStatement defines. Tool descriptions and errors name combinations by the exact
+  argument names the LLM passes (`patient, clinical_status`). Anything else is rejected with an error that lists the
+  combinations the connected server accepts and the ones it doesn't, so the LLM can correct itself and try again.
 - **Discovery**: on first use the server reads the target's `/metadata`. **SHALL** searches are always available.
   **SHOULD** and **MAY** searches are enabled only if the target declares them.
 - **Narrative constraints are applied too**. Every sentence of the CapabilityStatement's `documentation` is copied verbatim and

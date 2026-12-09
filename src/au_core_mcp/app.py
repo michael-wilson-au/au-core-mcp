@@ -13,13 +13,14 @@ mcp = MCPServer(
     title=f"AU Core {AU_CORE_VERSION}",
     version="0.1.0",
     instructions=(
-        f"Read-only access to an AU Core {AU_CORE_VERSION} Responder (a FHIR R4 server). "
-        "Tools are limited to the AU Core Responder CapabilityStatement. Each search tool accepts only the "
-        "parameter combinations listed in its description, and rejects anything else with an error that lists "
-        "the allowed combinations. Correct the request and try again. Find the patient first (search_patient by "
-        "identifier, e.g. IHI as system|value, or by _id), then search clinical resources with patient=<id>. "
-        "Results are raw FHIR Bundles. Follow the 'next' link with next_page. Call conformance_report to see "
-        "what the connected server supports."
+        f"Read-only access to an AU Core {AU_CORE_VERSION} server (FHIR R4). "
+        "Each search_* tool accepts only the argument combinations listed in its description: pass exactly one "
+        "combination and no other search arguments. If a call is rejected, the error lists the combinations this "
+        "server accepts; pick one of those and call again. "
+        "Typical flow: find the patient with search_patient (identifier as system|value, e.g. an IHI, or id), then "
+        "call other search tools with patient=<the Patient id>. Use read_resource to follow references, and "
+        "next_page with a Bundle's 'next' link for more results. Results are raw FHIR JSON. "
+        "Call conformance_report to see which optional searches this server supports."
     ),
 )
 

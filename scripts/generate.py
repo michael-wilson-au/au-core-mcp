@@ -40,6 +40,7 @@ OUT_MD = ROOT / "TOOLS.md"
 EXP = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
 COMBO = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-search-parameter-combination"
 IG_PAGE = "https://hl7.org.au/fhir/core/3.0.0-preview1/CapabilityStatement-au-core-responder.html"
+AU_CORE_VERSION = json.loads(SOURCE.read_text(encoding="utf-8"))["version"]
 
 # --- hand-written classification rules: (regex, bucket, rule id) -----------------------------
 RULES: list[tuple[str, str, str | None]] = [
@@ -295,20 +296,36 @@ def param_description(resource: str, name: str, p: dict) -> str:
 
 
 def tool_docstring(resource: str, spec: dict) -> str:
-    lines = [f"Search AU Core {resource}. AU Core 3.0.0-preview1 Responder support for {resource} is "
-             f"{spec['expectation']}" + ("." if spec["expectation"] == "SHALL" else
-                                         ", so a server may not offer it; if it does, the searches below apply.")]
+    lines = [f"Search {resource} resources on the connected AU Core {AU_CORE_VERSION} server."]
     lines.append("")
-    lines.append("Only these parameter combinations are allowed (other combinations are rejected):")
+    if spec["expectation"] == "SHALL":
+        lines.append(f"Every AU Core server supports {resource}.")
+    else:
+        lines.append(f"Supporting {resource} is optional for an AU Core server. If this server does not support it, "
+                     "every call returns an error saying so; then stop using this tool.")
+    lines.append("")
+    lines.append("HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. "
+                 "Any other combination is rejected.")
     order = {"SHALL": 0, "SHOULD": 1, "MAY": 2}
-    for s in sorted(spec["searches"], key=lambda s: (order[s["grade"]], s["params"])):
-        lines.append(f"  - {' + '.join(s['params'])} ({s['grade']})")
-    lines.append("SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.")
+    ordered = sorted(spec["searches"], key=lambda s: (order[s["grade"]], len(s["params"]), s["params"]))
+    always = [s for s in ordered if s["grade"] == "SHALL"]
+    maybe = [s for s in ordered if s["grade"] != "SHALL"]
+    if always:
+        lines.append("Always accepted:")
+        lines += [f"  - {', '.join(py_name(p) for p in s['params'])}" for s in always]
+    if maybe:
+        lines.append("Accepted only if this server supports them (otherwise the error lists what it does accept):")
+        lines += [f"  - {', '.join(py_name(p) for p in s['params'])}" for s in maybe]
     chains = [n for n, p in spec["params"].items() if p["rules"].get("chains")]
     for c in chains:
-        lines.append(f"Use `{py_name(c)}_identifier` (system|value) instead of `{py_name(c)}` to search by {c} identifier.")
-    if spec["includes"]:
-        lines.append("include: " + ", ".join(f"{k} ({v})" for k, v in spec["includes"].items()) + ".")
+        lines.append(f"Wherever `{py_name(c)}` appears above, you may pass `{py_name(c)}_identifier` (system|value) "
+                     f"instead, to find records by the {c}'s identifier.")
+    extras = ["`count`"] + (["`include`"] if spec["includes"] else [])
+    lines.append(f"Optional with every combination: {' and '.join(extras)}.")
+    for inc in spec["includes"]:
+        target_type = inc.split(":", 1)[1]
+        lines.append(f"  include='{inc}' also returns the referenced {target_type} resources in the same Bundle "
+                     "(only if this server supports it).")
     guidance = [n for n in spec["narrative"] if n["bucket"] == "guidance"]
     obligations = [n for n in spec["narrative"] if n["bucket"] == "obligation"]
     if guidance:
@@ -317,14 +334,15 @@ def tool_docstring(resource: str, spec: dict) -> str:
         lines += [f"  - {strip_md(n['text'])}" for n in guidance]
     if resource in HAND_NOTES:
         lines.append("")
-        lines.append("Hand-written notes (not from the CapabilityStatement):")
+        lines.append("Useful codes and identifier systems (hand-written, not from the CapabilityStatement):")
         lines += [f"  - {t}" for t in HAND_NOTES[resource]]
     if obligations:
         lines.append("")
-        lines.append("Responder obligations (documented, not checked):")
+        lines.append("Server obligations in AU Core (background only, nothing for you to do):")
         lines += [f"  - {strip_md(n['text'])}" for n in obligations]
     lines.append("")
-    lines.append("Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.")
+    lines.append("Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with "
+                 "relation 'next', call next_page with that URL to get more results.")
     return "\n".join(lines)
 
 

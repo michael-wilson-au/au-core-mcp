@@ -23,22 +23,26 @@ async def search_allergy_intolerance(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core AllergyIntolerance. AU Core 3.0.0-preview1 Responder support for AllergyIntolerance is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search AllergyIntolerance resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - patient (SHALL)
-      - patient + clinical-status (SHOULD)
-      - clinical-status (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
+    Supporting AllergyIntolerance is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Hand-written notes (not from the CapabilityStatement):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - patient, clinical_status
+      - clinical_status
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count`.
+
+    Useful codes and identifier systems (hand-written, not from the CapabilityStatement):
       - clinical-status codes: active, inactive, resolved.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the AllergyIntolerance resource, the responder SHALL support the AU Core profile and the conformance expectations for the AllergyIntolerance resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("AllergyIntolerance", {
         "clinical-status": clinical_status,
@@ -56,23 +60,27 @@ async def search_composition(
     author: Annotated[str | None, Field(description="FHIR `author` (reference). Format: Type/id.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Composition. AU Core 3.0.0-preview1 Responder support for Composition is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search Composition resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - patient (SHALL)
-      - patient + date (SHALL)
-      - patient + type (SHALL)
-      - patient + author (SHOULD)
-      - author (MAY)
-      - date (MAY)
-      - type (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
+    Supporting Composition is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Responder obligations (documented, not checked):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient
+      - patient, date
+      - patient, type
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - patient, author
+      - author
+      - date
+      - type
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count`.
+
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the Composition resource, the responder SHALL support the AU Core profile and the conformance expectations for the Composition resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("Composition", {
         "patient": patient,
@@ -93,29 +101,33 @@ async def search_condition(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Condition. AU Core 3.0.0-preview1 Responder support for Condition is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search Condition resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - patient (SHALL)
-      - patient + category (SHALL)
-      - patient + clinical-status (SHALL)
-      - patient + category + clinical-status (SHOULD)
-      - patient + code (SHOULD)
-      - patient + onset-date (SHOULD)
-      - category (MAY)
-      - clinical-status (MAY)
-      - code (MAY)
-      - onset-date (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
+    Supporting Condition is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Hand-written notes (not from the CapabilityStatement):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient
+      - patient, category
+      - patient, clinical_status
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - patient, code
+      - patient, onset_date
+      - patient, category, clinical_status
+      - category
+      - clinical_status
+      - code
+      - onset_date
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count`.
+
+    Useful codes and identifier systems (hand-written, not from the CapabilityStatement):
       - category codes: problem-list-item, encounter-diagnosis (http://terminology.hl7.org/CodeSystem/condition-category); clinical-status codes: active, recurrence, relapse, inactive, remission, resolved.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the Condition resource, the responder SHALL support the AU Core profile and the conformance expectations for the Condition resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("Condition", {
         "category": category,
@@ -139,29 +151,33 @@ async def search_diagnostic_report(
     status: Annotated[str | None, Field(description="FHIR `status` (token). Format: code or system|code.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core DiagnosticReport. AU Core 3.0.0-preview1 Responder support for DiagnosticReport is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search DiagnosticReport resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - _id (SHALL)
-      - patient (SHALL)
-      - patient + category (SHALL)
-      - patient + category + date (SHALL)
-      - identifier (SHOULD)
-      - patient + category + status (SHOULD)
-      - patient + code (SHOULD)
-      - patient + code + date (SHOULD)
-      - patient + status (SHOULD)
-      - category (MAY)
-      - code (MAY)
-      - date (MAY)
-      - status (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
+    Supporting DiagnosticReport is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Responder obligations (documented, not checked):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - id
+      - patient
+      - patient, category
+      - patient, category, date
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - identifier
+      - patient, code
+      - patient, status
+      - patient, category, status
+      - patient, code, date
+      - category
+      - code
+      - date
+      - status
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count`.
+
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the DiagnosticReport resource, the responder SHALL support the AU Core profile and the conformance expectations for the DiagnosticReport resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("DiagnosticReport", {
         "_id": id,
@@ -185,31 +201,35 @@ async def search_document_reference(
     period: Annotated[str | list[str] | None, Field(description="FHIR `period` (date). Precise to the second with offset, e.g. ge2025-01-01T00:00:00+10:00. Optional prefix: gt, lt, ge, le. Give a list for AND (e.g. a date range).")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core DocumentReference. AU Core 3.0.0-preview1 Responder support for DocumentReference is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search DocumentReference resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - patient (SHALL)
-      - patient + type (SHALL)
-      - patient + author (SHOULD)
-      - patient + type + date (SHOULD)
-      - patient + type + period (SHOULD)
-      - author (MAY)
-      - date (MAY)
-      - period (MAY)
-      - type (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
+    Supporting DocumentReference is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
+
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient
+      - patient, type
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - patient, author
+      - patient, type, date
+      - patient, type, period
+      - author
+      - date
+      - period
+      - type
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count`.
 
     AU Core guidance:
       - The DocumentReference resource can represent the referenced content using either an address where the document can be retrieved using DocumentReference.content.attachment.url or the content as inline base64 encoded data using DocumentReference.content.attachment.data.
       - The requester SHALL support both elements.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the DocumentReference resource, the responder SHALL support the AU Core profile and conformance expectations for the DocumentReference resource.
       - Multiple DocumentReference.content repetitions SHALL NOT represent different versions of the same document.
       - Although both DocumentReference.content.attachment.url and DocumentReference.content.attachment.data are marked as Must Support, a responder is not required to support both but SHALL support at least one of these elements.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("DocumentReference", {
         "patient": patient,
@@ -231,30 +251,34 @@ async def search_encounter(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Encounter. AU Core 3.0.0-preview1 Responder support for Encounter is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search Encounter resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - date + patient (SHALL)
-      - patient (SHALL)
-      - class + patient (SHOULD)
-      - patient + location (SHOULD)
-      - patient + status (SHOULD)
-      - class (MAY)
-      - date (MAY)
-      - location (MAY)
-      - status (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
+    Supporting Encounter is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
+
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient
+      - date, patient
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - class_, patient
+      - patient, location
+      - patient, status
+      - class_
+      - date
+      - location
+      - status
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count`.
 
     AU Core guidance:
       - The Encounter resource can communicate the clinical indication using either a code in Encounter.reasonCode or a reference using Encounter.reasonReference.
       - The requester SHALL support both elements.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the Encounter resource, the responder SHALL support the AU Core profile and the conformance expectations for the Encounter resource.
       - Although both Encounter.reasonCode and Encounter.reasonReference are marked as Must Support, a responder is not required to support both but SHALL support at least one of these elements.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("Encounter", {
         "class": class_,
@@ -275,20 +299,23 @@ async def search_endpoint(
     name: Annotated[str | None, Field(description="FHIR `name` (string).")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Endpoint. AU Core 3.0.0-preview1 Responder support for Endpoint is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search Endpoint resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - _id (SHOULD)
-      - connection-type (MAY)
-      - name (MAY)
-      - payload-type (MAY)
-      - status (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
+    Supporting Endpoint is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Responder obligations (documented, not checked):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - id
+      - connection_type
+      - name
+      - payload_type
+      - status
+    Optional with every combination: `count`.
+
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the Endpoint resource, the responder SHALL support the AU Core profile and the conformance expectations for the Endpoint resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("Endpoint", {
         "_id": id,
@@ -307,19 +334,23 @@ async def search_healthcare_service(
     service_type: Annotated[str | None, Field(description="FHIR `service-type` (token). Format: code or system|code.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core HealthcareService. AU Core 3.0.0-preview1 Responder support for HealthcareService is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search HealthcareService resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - name (SHALL)
-      - _id (SHOULD)
-      - identifier (SHOULD)
-      - service-type (SHOULD)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
+    Supporting HealthcareService is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Responder obligations (documented, not checked):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - name
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - id
+      - identifier
+      - service_type
+    Optional with every combination: `count`.
+
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the HealthcareService resource, the responder SHALL support the AU Core profile and the conformance expectations for the HealthcareService resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("HealthcareService", {
         "name": name,
@@ -338,23 +369,27 @@ async def search_immunization(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Immunization. AU Core 3.0.0-preview1 Responder support for Immunization is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search Immunization resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - patient (SHALL)
-      - patient + status (SHALL)
-      - patient + date (SHOULD)
-      - date (MAY)
-      - patient + vaccine-code (MAY)
-      - status (MAY)
-      - vaccine-code (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
+    Supporting Immunization is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Responder obligations (documented, not checked):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient
+      - patient, status
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - patient, date
+      - date
+      - status
+      - vaccine_code
+      - patient, vaccine_code
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count`.
+
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the Immunization resource, the responder SHALL support the AU Core profile and the conformance expectations for the Immunization resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("Immunization", {
         "date": date,
@@ -374,20 +409,24 @@ async def search_location(
     address_postalcode: Annotated[str | None, Field(description="FHIR `address-postalcode` (string).")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Location. AU Core 3.0.0-preview1 Responder support for Location is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search Location resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - name (SHALL)
-      - address (SHOULD)
-      - address-city (SHOULD)
-      - address-postalcode (SHOULD)
-      - address-state (SHOULD)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
+    Supporting Location is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Responder obligations (documented, not checked):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - name
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - address
+      - address_city
+      - address_postalcode
+      - address_state
+    Optional with every combination: `count`.
+
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the Location resource, the responder SHALL support the AU Core profile and the conformance expectations for the Location resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("Location", {
         "address": address,
@@ -407,28 +446,32 @@ async def search_medication_dispense(
     include: Annotated[Literal["MedicationDispense:medication"] | None, Field(description="_include")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core MedicationDispense. AU Core 3.0.0-preview1 Responder support for MedicationDispense is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search MedicationDispense resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - patient (SHALL)
-      - patient + status (SHOULD)
-      - prescription (MAY)
-      - status (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
-    include: MedicationDispense:medication (SHOULD).
+    Supporting MedicationDispense is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
+
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - patient, status
+      - prescription
+      - status
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count` and `include`.
+      include='MedicationDispense:medication' also returns the referenced medication resources in the same Bundle (only if this server supports it).
 
     AU Core guidance:
       - MedicationDispense resources can represent a medication using either a code or refer to the Medication resource.
       - When referencing Medication, the resource may be [contained](http://hl7.org/fhir/R4/references.html#contained) or an external resource.
       - The requester application SHALL support all methods.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the MedicationDispense resource, the responder SHALL support the AU Core profile and the conformance expectations for the MedicationDispense resource.
       - The responder MAY choose any one way or more than one method, but if an external reference to Medication is used, the responder SHALL support the _include parameter for searching this element.
       - The responder SHOULD support the _include parameter for MedicationDispense:medication, but where a responder references external Medication resources the responder SHALL support the _include parameter.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("MedicationDispense", {
         "status": status,
@@ -449,21 +492,25 @@ async def search_medication_request(
     include: Annotated[Literal["MedicationRequest:medication"] | None, Field(description="_include")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core MedicationRequest. AU Core 3.0.0-preview1 Responder support for MedicationRequest is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search MedicationRequest resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - patient (SHALL)
-      - patient + status (SHALL)
-      - _id (SHOULD)
-      - patient + intent (SHOULD)
-      - patient + intent + authoredon (SHOULD)
-      - patient + intent + status (SHOULD)
-      - authoredon (MAY)
-      - intent (MAY)
-      - status (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
-    include: MedicationRequest:medication (SHOULD).
+    Supporting MedicationRequest is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
+
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient
+      - patient, status
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - id
+      - patient, intent
+      - patient, intent, authoredon
+      - patient, intent, status
+      - authoredon
+      - intent
+      - status
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count` and `include`.
+      include='MedicationRequest:medication' also returns the referenced medication resources in the same Bundle (only if this server supports it).
 
     AU Core guidance:
       - MedicationRequest resources can represent a medication using either a code or refer to the Medication resource.
@@ -472,13 +519,13 @@ async def search_medication_request(
       - The MedicationRequest resource can communicate the clinical indication using either a code in MedicationRequest.reasonCode or a reference using MedicationRequest.reasonReference.
       - The requester SHALL support both elements.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the MedicationRequest resource, the responder SHALL support the AU Core profile and the conformance expectations for the MedicationRequest resource.
       - The responder MAY choose any one way or more than one method, but if an external reference to Medication is used, the responder SHALL support the _include parameter for searching this element.
       - The responder SHOULD support the _include parameter for MedicationRequest:medication, but where a responder references external Medication resources the responder SHALL support the _include parameter.
       - Although both MedicationRequest.reasonCode and MedicationRequest.reasonReference are marked as Must Support, a responder is not required to support both but SHALL support at least one of these elements.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("MedicationRequest", {
         "_id": id,
@@ -500,18 +547,22 @@ async def search_medication_statement(
     include: Annotated[Literal["MedicationStatement:medication"] | None, Field(description="_include")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core MedicationStatement. AU Core 3.0.0-preview1 Responder support for MedicationStatement is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search MedicationStatement resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - patient (SHALL)
-      - patient + status (SHALL)
-      - _id (SHOULD)
-      - patient + effective (SHOULD)
-      - effective (MAY)
-      - status (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
-    include: MedicationStatement:medication (SHOULD).
+    Supporting MedicationStatement is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
+
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient
+      - patient, status
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - id
+      - patient, effective
+      - effective
+      - status
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count` and `include`.
+      include='MedicationStatement:medication' also returns the referenced medication resources in the same Bundle (only if this server supports it).
 
     AU Core guidance:
       - MedicationStatement resources can represent a medication using either a code or refer to the Medication resource.
@@ -520,13 +571,13 @@ async def search_medication_statement(
       - The MedicationStatement resource can communicate the clinical indication using either a code in MedicationStatement.reasonCode or a reference using MedicationStatement.reasonReference.
       - The requester SHALL support both elements.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the MedicationStatement resource, the responder SHALL support the AU Core profile and the conformance expectations for the MedicationStatement resource.
       - The responder MAY choose any one way or more than one method, but if an external reference to Medication is used, the responder SHALL support the _include parameter for searching this element.
       - The responder SHOULD support the _include parameter for MedicationStatement:medication, but where a responder references external Medication resources the responder SHALL support the _include parameter.
       - Although both MedicationStatement.reasonCode and MedicationStatement.reasonReference are marked as Must Support, a responder is not required to support both but SHALL support at least one of these elements.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("MedicationStatement", {
         "_id": id,
@@ -547,30 +598,34 @@ async def search_observation(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Observation. AU Core 3.0.0-preview1 Responder support for Observation is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search Observation resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - patient + category (SHALL)
-      - patient + category + date (SHALL)
-      - patient + code (SHALL)
-      - patient + category + status (SHOULD)
-      - patient + code + date (SHOULD)
-      - category (MAY)
-      - code (MAY)
-      - date (MAY)
-      - patient (MAY)
-      - status (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
+    Supporting Observation is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Hand-written notes (not from the CapabilityStatement):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient, category
+      - patient, code
+      - patient, category, date
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - patient, category, status
+      - patient, code, date
+      - category
+      - code
+      - date
+      - patient
+      - status
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count`.
+
+    Useful codes and identifier systems (hand-written, not from the CapabilityStatement):
       - category codes (http://terminology.hl7.org/CodeSystem/observation-category): vital-signs, laboratory, social-history, imaging.
       - LOINC codes of AU Core vitals profiles: blood pressure 85354-9, body weight 29463-7, body height 8302-2, body temperature 8310-5, heart rate 8867-4, respiration rate 9279-1, waist circumference 8280-0, smoking status 72166-2.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the Observation resource, the responder SHALL support the AU Core and AU Base profiles and the conformance expectations for the Observation resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("Observation", {
         "category": category,
@@ -590,22 +645,26 @@ async def search_organization(
     id: Annotated[str | None, Field(description="FHIR `_id` (token). A resource id.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Organization. AU Core 3.0.0-preview1 Responder support for Organization is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search Organization resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - identifier (SHALL)
-      - name (SHALL)
-      - _id (SHOULD)
-      - address (SHOULD)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
+    Supporting Organization is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Hand-written notes (not from the CapabilityStatement):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - identifier
+      - name
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - id
+      - address
+    Optional with every combination: `count`.
+
+    Useful codes and identifier systems (hand-written, not from the CapabilityStatement):
       - identifier systems: HPI-O http://ns.electronichealth.net.au/id/hi/hpio/1.0, ABN http://hl7.org.au/id/abn.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the Organization resource, the responder SHALL support the AU Core profile and the conformance expectations for the Organization resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("Organization", {
         "address": address,
@@ -627,34 +686,38 @@ async def search_patient(
     gender_identity: Annotated[str | None, Field(description="FHIR `gender-identity` (token). Format: code or system|code.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Patient. AU Core 3.0.0-preview1 Responder support for Patient is SHALL.
+    """Search Patient resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - _id (SHALL)
-      - identifier (SHALL)
-      - birthdate + family (SHOULD)
-      - birthdate + name (SHOULD)
-      - family (SHOULD)
-      - family + gender (SHOULD)
-      - gender + name (SHOULD)
-      - name (SHOULD)
-      - birthdate (MAY)
-      - gender (MAY)
-      - gender-identity (MAY)
-      - indigenous-status (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
+    Every AU Core server supports Patient.
+
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - id
+      - identifier
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - family
+      - name
+      - birthdate, family
+      - birthdate, name
+      - family, gender
+      - gender, name
+      - birthdate
+      - gender
+      - gender_identity
+      - indigenous_status
+    Optional with every combination: `count`.
 
     AU Core guidance:
       - Responders are not required to support any additional search parameters, and requesters SHOULD NOT expect responders to do so.
 
-    Hand-written notes (not from the CapabilityStatement):
+    Useful codes and identifier systems (hand-written, not from the CapabilityStatement):
       - identifier systems: IHI http://ns.electronichealth.net.au/id/hi/ihi/1.0, Medicare http://ns.electronichealth.net.au/id/medicare-number, DVA http://ns.electronichealth.net.au/id/dva (format system|value).
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - Responders SHALL support the capability for a requester application to access the patient record using any of the following API calls: GET [url]/Patient/[id] GET [url]/Patient?_id=[id] GET [url]/Patient?identifier=[identifier]
       - The responder SHALL support the AU Core profile and SHALL support the conformance expectations for the Patient resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("Patient", {
         "_id": id,
@@ -675,22 +738,26 @@ async def search_practitioner(
     name: Annotated[str | None, Field(description="FHIR `name` (string).")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Practitioner. AU Core 3.0.0-preview1 Responder support for Practitioner is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search Practitioner resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - identifier (SHALL)
-      - _id (SHOULD)
-      - name (SHOULD)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
+    Supporting Practitioner is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Hand-written notes (not from the CapabilityStatement):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - identifier
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - id
+      - name
+    Optional with every combination: `count`.
+
+    Useful codes and identifier systems (hand-written, not from the CapabilityStatement):
       - identifier system: HPI-I http://ns.electronichealth.net.au/id/hi/hpii/1.0.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the Practitioner resource, the responder SHALL support the AU Core profile and the conformance expectations for the Practitioner resource.
       - Servers that support only the Practitioner resource SHALL provide implementation specific guidance how to access a provider’s location and contact information using only the Practitioner resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("Practitioner", {
         "_id": id,
@@ -711,28 +778,32 @@ async def search_practitioner_role(
     include: Annotated[Literal["PractitionerRole:practitioner"] | None, Field(description="_include")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core PractitionerRole. AU Core 3.0.0-preview1 Responder support for PractitionerRole is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search PractitionerRole resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - identifier (SHALL)
-      - practitioner (SHALL)
-      - _id (SHOULD)
-      - role (SHOULD)
-      - specialty (SHOULD)
-      - organization (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `practitioner_identifier` (system|value) instead of `practitioner` to search by practitioner identifier.
-    include: PractitionerRole:practitioner (SHOULD).
+    Supporting PractitionerRole is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Hand-written notes (not from the CapabilityStatement):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - identifier
+      - practitioner
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - id
+      - role
+      - specialty
+      - organization
+    Wherever `practitioner` appears above, you may pass `practitioner_identifier` (system|value) instead, to find records by the practitioner's identifier.
+    Optional with every combination: `count` and `include`.
+      include='PractitionerRole:practitioner' also returns the referenced practitioner resources in the same Bundle (only if this server supports it).
+
+    Useful codes and identifier systems (hand-written, not from the CapabilityStatement):
       - identifier system: Medicare Provider Number http://ns.electronichealth.net.au/id/medicare-provider-number.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the PractitionerRole resource, the responder SHALL support the AU Core profile and the conformance expectations for the PractitionerRole resource.
       - Even though AU Core Profiles allow both PractitionerRole and Practitioner to be referenced, because PractitionerRole supplies a provider’s location, contact information, and reference to the Practitioner, it SHOULD be referenced instead of the Practitioner resource.
       - The responder SHOULD support the _include parameter for PractitionerRole:practitioner.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("PractitionerRole", {
         "_id": id,
@@ -754,28 +825,32 @@ async def search_procedure(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core Procedure. AU Core 3.0.0-preview1 Responder support for Procedure is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search Procedure resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - patient (SHALL)
-      - patient + date (SHALL)
-      - patient + code + date (SHOULD)
-      - patient + status (SHOULD)
-      - code (MAY)
-      - date (MAY)
-      - status (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
+    Supporting Procedure is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
+
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient
+      - patient, date
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - patient, status
+      - patient, code, date
+      - code
+      - date
+      - status
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count`.
 
     AU Core guidance:
       - The Procedure resource can communicate the clinical indication using either a code in Procedure.reasonCode or a reference using Procedure.reasonReference.
       - The requester SHALL support both elements.
 
-    Responder obligations (documented, not checked):
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the Procedure resource, the responder SHALL support the AU Core profile and the conformance expectations for the Procedure resource.
       - Although both Procedure.reasonCode and Procedure.reasonReference are marked as Must Support, a responder is not required to support both but SHALL support at least one of these elements.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("Procedure", {
         "code": code,
@@ -795,22 +870,26 @@ async def search_related_person(
     patient_identifier: Annotated[str | None, Field(description="Chained search patient.identifier: system|value, e.g. http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>. Use instead of `patient`.")] = None,
     count: COUNT = None,
 ) -> str:
-    """Search AU Core RelatedPerson. AU Core 3.0.0-preview1 Responder support for RelatedPerson is SHOULD, so a server may not offer it; if it does, the searches below apply.
+    """Search RelatedPerson resources on the connected AU Core 3.0.0-preview1 server.
 
-    Only these parameter combinations are allowed (other combinations are rejected):
-      - patient (SHALL)
-      - _id (SHOULD)
-      - patient + name (SHOULD)
-      - patient + relationship (SHOULD)
-      - name (MAY)
-      - relationship (MAY)
-    SHALL searches are always available. SHOULD/MAY searches only work if the target server declares them.
-    Use `patient_identifier` (system|value) instead of `patient` to search by patient identifier.
+    Supporting RelatedPerson is optional for an AU Core server. If this server does not support it, every call returns an error saying so; then stop using this tool.
 
-    Responder obligations (documented, not checked):
+    HOW TO CALL: pass exactly ONE of the argument combinations below, with no other search arguments. Any other combination is rejected.
+    Always accepted:
+      - patient
+    Accepted only if this server supports them (otherwise the error lists what it does accept):
+      - id
+      - patient, name
+      - patient, relationship
+      - name
+      - relationship
+    Wherever `patient` appears above, you may pass `patient_identifier` (system|value) instead, to find records by the patient's identifier.
+    Optional with every combination: `count`.
+
+    Server obligations in AU Core (background only, nothing for you to do):
       - If the responder supports the RelatedPerson resource, the responder SHALL support the AU Core profile and the conformance expectations for the RelatedPerson resource.
 
-    Returns the target server's FHIR searchset Bundle, unchanged. Use next_page with the Bundle's `next` link for more.
+    Returns the server's FHIR searchset Bundle, unchanged. If the Bundle has a link with relation 'next', call next_page with that URL to get more results.
     """
     return await runtime.search("RelatedPerson", {
         "_id": id,

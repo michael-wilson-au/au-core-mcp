@@ -60,18 +60,20 @@ def test_combination_not_in_capability_statement_is_rejected_with_allowed_list()
     with pytest.raises(AuCoreError) as e:
         plan_search("Observation", {"patient": "123", "category": "vital-signs", "code": "8867-4"}, FULL)
     msg = str(e.value)
-    assert "not defined by the AU Core" in msg
-    assert "patient + category + date (SHALL)" in msg
+    assert "search_observation does not accept the argument combination [category, code, patient]" in msg
+    accepted = msg.split("Accepted by this server:")[1]
+    assert "  - patient, category, date" in accepted  # argument names, no grades in brackets
+    assert "(SHALL)" not in msg
 
 
 def test_should_combination_needs_target_declaration():
-    with pytest.raises(AuCoreError, match="does not declare all of its parameters"):
+    with pytest.raises(AuCoreError, match="This server does not support the search_patient combination"):
         plan_search("Patient", {"name": "Smith", "birthdate": "1980-01-01"}, MINIMAL)
     assert plan_search("Patient", {"name": "Smith", "birthdate": "1980-01-01"}, FULL)
 
 
 def test_undeclared_should_resource_is_rejected():
-    with pytest.raises(AuCoreError, match="does not declare Condition"):
+    with pytest.raises(AuCoreError, match="This server does not support Condition"):
         plan_search("Condition", {"patient": "123"}, MINIMAL)
 
 
@@ -87,7 +89,7 @@ def test_unreadable_metadata_allows_shall_only():
 
 
 def test_empty_search_lists_allowed():
-    with pytest.raises(AuCoreError, match="Allowed searches"):
+    with pytest.raises(AuCoreError, match="search_observation needs arguments"):
         plan_search("Observation", {"patient": None}, FULL)
 
 
@@ -156,7 +158,7 @@ def test_include():
     query = plan_search("MedicationRequest", {"patient": "1", "status": "active"}, FULL,
                         include="MedicationRequest:medication")
     assert ("_include", "MedicationRequest:medication") in query
-    with pytest.raises(AuCoreError, match="does not declare it"):
+    with pytest.raises(AuCoreError, match="This server does not support include="):
         plan_search("MedicationRequest", {"patient": "1", "status": "active"},
                     target_with({"MedicationRequest": {"params": ["patient", "status"]}}),
                     include="MedicationRequest:medication")
@@ -213,3 +215,42 @@ def test_spec_matches_capability_statement_highlights():
     assert (("patient", "code", "date"), "SHOULD") in obs
     assert SPEC["MedicationRequest"]["includes"] == {"MedicationRequest:medication": "SHOULD"}
     assert SPEC["Patient"]["params"]["identifier"]["rules"]["token"] == "system-and-code"
+
+
+# --- the LLM sees argument names, consistent everywhere ---------------------------------------
+
+def test_errors_use_tool_argument_names_and_group_by_server_support():
+    with pytest.raises(AuCoreError) as e:
+        plan_search("Condition", {"patient": "1", "clinical-status": "active", "code": "x"}, MINIMAL_WITH_CONDITION)
+    msg = str(e.value)
+    assert "[clinical_status, code, patient]" in msg
+    accepted, rejected = msg.split("Accepted by this server:")[1].split("NOT supported by this server")
+    assert "  - patient, clinical_status" in accepted      # SHALL: always accepted
+    assert "  - patient, code" in rejected                 # SHOULD, not declared by this server
+    assert "patient_identifier" in msg
+
+
+def test_value_errors_name_the_tool_argument():
+    with pytest.raises(AuCoreError, match="Argument `onset_date`"):
+        plan_search("Condition", {"patient": "1", "onset-date": "2020-01-01"}, FULL_WITH_ONSET)
+
+
+def test_arg_name_matches_generated_tool_signatures():
+    import inspect
+
+    from au_core_mcp import au_core_tools
+    from au_core_mcp.runtime import arg_name, tool_name
+
+    for resource, spec in SPEC.items():
+        if "search-type" not in spec["interactions"] or not spec["searches"]:
+            continue
+        fn = getattr(au_core_tools, tool_name(resource))
+        sig = set(inspect.signature(fn).parameters)
+        for name, p in spec["params"].items():
+            assert arg_name(name) in sig, (resource, name)
+            for chain in p["rules"].get("chains", []):
+                assert arg_name(f"{name}.{chain}") in sig
+
+
+MINIMAL_WITH_CONDITION = target_with({"Patient": {"params": ["_id"]}, "Condition": {"params": ["patient"]}})
+FULL_WITH_ONSET = target_with({"Condition": {"params": ["patient", "onset-date"]}})

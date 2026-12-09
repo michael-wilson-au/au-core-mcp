@@ -10,6 +10,7 @@ a search the CapabilityStatement defines AND that search is enabled for the targ
 from __future__ import annotations
 
 import json
+import keyword
 import os
 import re
 from dataclasses import dataclass, field
@@ -30,6 +31,25 @@ class AuCoreError(ToolError):
     """A request that the AU Core Responder CapabilityStatement does not allow (or the target rejected).
 
     Subclasses ToolError so the MCP SDK passes the message (with the allowed searches) back to the LLM."""
+
+
+# ---------------------------------------------------------------------------
+# Names the LLM sees. Messages always use tool argument names (clinical_status), never FHIR names
+# (clinical-status), so the LLM can act on them directly. Must match scripts/generate.py py_name().
+# ---------------------------------------------------------------------------
+
+
+def arg_name(param: str) -> str:
+    """FHIR search parameter -> tool argument name: _id -> id, clinical-status -> clinical_status,
+    class -> class_, patient.identifier -> patient_identifier."""
+    if param == "_id":
+        return "id"
+    name = param.replace("-", "_").replace(".", "_")
+    return name + "_" if keyword.iskeyword(name) else name
+
+
+def tool_name(resource: str) -> str:
+    return "search_" + re.sub(r"(?<!^)(?=[A-Z])", "_", resource).lower()
 
 
 # ---------------------------------------------------------------------------
@@ -60,7 +80,7 @@ def _rule_text(param: dict, rule: str) -> str:
 def validate_value(resource: str, name: str, param: dict, value: str) -> None:
     """Validate one (non-repeated) value for a search parameter against its enforced rules."""
     rules = param.get("rules", {})
-    label = f"{resource}?{name}"
+    label = f"Argument `{arg_name(name)}`"
     if value is None or str(value).strip() == "":
         raise AuCoreError(f"{label}: empty value.")
     value = str(value)
@@ -68,8 +88,8 @@ def validate_value(resource: str, name: str, param: dict, value: str) -> None:
     parts = _split_or(value)
     if len(parts) > 1 and not rules.get("multipleOr"):
         raise AuCoreError(
-            f"{label}: multiple comma-separated (OR) values are not allowed here. "
-            "The AU Core Responder CapabilityStatement only defines `multipleOr` for some parameters, and not this one."
+            f"{label}: pass a single value. This argument does not accept comma-separated alternatives "
+            "(AU Core defines `multipleOr` only for some search parameters, and not this one)."
         )
 
     for part in parts:
@@ -136,7 +156,7 @@ def validate_chain(resource: str, chain_name: str, value: str) -> None:
         system, sep, code = part.partition("|")
         if not sep or not system or not code:
             raise AuCoreError(
-                f"{resource}?{chain_name}: value must be `system|value`, e.g. "
+                f"Argument `{arg_name(chain_name)}` must be `system|value`, e.g. "
                 "`http://ns.electronichealth.net.au/id/hi/ihi/1.0|8003608833357361`."
             )
 
@@ -217,14 +237,34 @@ def _fmt_search(s: dict) -> str:
     return " + ".join(s["params"])
 
 
+def _fmt_args(params) -> str:
+    """A search as the LLM must call it: tool argument names, comma-separated."""
+    return ", ".join(arg_name(p) for p in params)
+
+
+def _chain_note(resource: str) -> str:
+    chains = [p for p, d in SPEC[resource]["params"].items() if d.get("rules", {}).get("chains")]
+    return "".join(
+        f"\nWherever `{arg_name(p)}` appears above, you may pass `{arg_name(p)}_identifier` (system|value) instead."
+        for p in chains
+    )
+
+
 def describe_searches(resource: str, target: Target | None = None) -> str:
-    lines = []
-    for s in sorted(SPEC[resource]["searches"], key=lambda s: (_GRADE_ORDER[s["grade"]], s["params"])):
-        status = ""
-        if target is not None:
-            status = " [enabled]" if target.search_enabled(resource, s) else " [not declared by this server]"
-        lines.append(f"  - {_fmt_search(s)} ({s['grade']}){status}")
-    return "\n".join(lines)
+    """The argument combinations for a search tool, grouped by whether this server will accept them."""
+    ordered = sorted(SPEC[resource]["searches"], key=lambda s: (_GRADE_ORDER[s["grade"]], len(s["params"]), s["params"]))
+    if target is None:
+        yes = [s for s in ordered if s["grade"] == "SHALL"]
+        no = [s for s in ordered if s["grade"] != "SHALL"]
+        heads = ("Always available:", "Only if the server supports them:")
+    else:
+        yes = [s for s in ordered if target.search_enabled(resource, s)]
+        no = [s for s in ordered if not target.search_enabled(resource, s)]
+        heads = ("Accepted by this server:", "Defined by AU Core but NOT supported by this server (do not use):")
+    lines = [heads[0]] + [f"  - {_fmt_args(s['params'])}" for s in yes]
+    if no:
+        lines += [heads[1]] + [f"  - {_fmt_args(s['params'])}" for s in no]
+    return "\n".join(lines) + _chain_note(resource)
 
 
 def plan_search(
@@ -237,21 +277,25 @@ def plan_search(
     """Validate a search request and return the query parameters to send.
 
     ``args`` maps FHIR parameter names (e.g. ``clinical-status``, ``patient.identifier``)
-    to a value, a list of values (multipleAnd), or None.
+    to a value, a list of values (multipleAnd), or None. Error messages use tool argument names.
     """
     spec = SPEC.get(resource)
+    tool = tool_name(resource)
     if spec is None or not spec["searches"]:
         raise AuCoreError(f"The AU Core Responder CapabilityStatement defines no search for {resource}.")
     if not target.resource_enabled(resource):
         raise AuCoreError(
-            f"This server's CapabilityStatement does not declare {resource}. "
-            f"In AU Core {AU_CORE_VERSION}, support for {resource} is {spec['expectation']}, so it cannot be assumed."
+            f"This server does not support {resource}: its CapabilityStatement does not list it. "
+            f"{resource} is optional in AU Core {AU_CORE_VERSION} (SHOULD), so {tool} cannot be used with this "
+            "server. Do not retry with other arguments."
         )
 
     supplied = {k: v for k, v in args.items() if v is not None and v != [] and v != ""}
     if not supplied:
         raise AuCoreError(
-            f"No search parameters given. Allowed searches for {resource}:\n{describe_searches(resource, target)}"
+            f"{tool} needs arguments. Pass exactly one of these argument combinations "
+            f"(plus optional {'include and count' if spec.get('includes') else 'count'}):\n"
+            f"{describe_searches(resource, target)}"
         )
 
     # Chained identifier params (e.g. patient.identifier) stand in for their base reference param.
@@ -259,22 +303,26 @@ def plan_search(
     for name in supplied:
         base = name.split(".", 1)[0]
         if base in base_names:
-            raise AuCoreError(f"Give either `{base}` or `{base}.identifier`, not both.")
+            raise AuCoreError(
+                f"Pass either `{arg_name(base)}` or `{arg_name(base)}_identifier`, not both."
+            )
         base_names.add(base)
+    given = ", ".join(sorted(arg_name(n) for n in supplied))
 
     match = next(
         (s for s in spec["searches"] if set(s["params"]) == base_names), None
     )
     if match is None:
         raise AuCoreError(
-            f"{resource} search with [{', '.join(sorted(base_names))}] is not defined by the AU Core "
-            f"{AU_CORE_VERSION} Responder CapabilityStatement. Allowed searches:\n{describe_searches(resource, target)}"
+            f"{tool} does not accept the argument combination [{given}]: AU Core {AU_CORE_VERSION} does not define "
+            f"it. Pass exactly one of these combinations instead (no extra arguments):\n"
+            f"{describe_searches(resource, target)}"
         )
     if not target.search_enabled(resource, match):
         raise AuCoreError(
-            f"{resource} search [{_fmt_search(match)}] is {match['grade']} in AU Core, and this server's "
-            f"CapabilityStatement does not declare all of its parameters. Searches available on this server:\n"
-            f"{describe_searches(resource, target)}"
+            f"This server does not support the {tool} combination [{given}]. It is optional in AU Core "
+            f"({match['grade']}) and the server's CapabilityStatement does not list all of its parameters. "
+            f"Use one of the combinations this server accepts:\n{describe_searches(resource, target)}"
         )
 
     query: list[tuple[str, str]] = []
@@ -283,16 +331,16 @@ def plan_search(
             base, chained = name.split(".", 1)
             param = spec["params"][base]
             if chained not in param.get("rules", {}).get("chains", []):
-                raise AuCoreError(f"Chained search `{name}` is not described by AU Core for {resource}.")
+                raise AuCoreError(f"`{arg_name(name)}` is not an AU Core search for {resource}.")
             if isinstance(value, list):
-                raise AuCoreError(f"`{name}` takes a single value.")
+                raise AuCoreError(f"Argument `{arg_name(name)}` takes a single value, not a list.")
             validate_chain(resource, name, value)
             query.append((name, str(value)))
             continue
         param = spec["params"][name]
         values = value if isinstance(value, list) else [value]
         if len(values) > 1 and not param.get("rules", {}).get("multipleAnd"):
-            raise AuCoreError(f"{resource}?{name}: repeating this parameter (`multipleAnd`) is not allowed.")
+            raise AuCoreError(f"Argument `{arg_name(name)}` takes a single value, not a list.")
         for v in values:
             validate_value(resource, name, param, v)
             query.append((name, str(v)))
@@ -301,16 +349,17 @@ def plan_search(
         grade = spec.get("includes", {}).get(include)
         if grade is None:
             allowed = ", ".join(spec.get("includes", {})) or "none"
-            raise AuCoreError(f"_include={include} is not defined for {resource}. Allowed: {allowed}.")
+            raise AuCoreError(f"include='{include}' is not defined for {tool}. Allowed values: {allowed}.")
         if not target.include_enabled(resource, include, grade):
             raise AuCoreError(
-                f"_include={include} is {grade} in AU Core and this server's CapabilityStatement does not declare it."
+                f"This server does not support include='{include}' (optional in AU Core, and not listed in its "
+                "CapabilityStatement). Search without include, then use read_resource for the referenced resources."
             )
         query.append(("_include", include))
 
     if count is not None:
         if not 1 <= int(count) <= MAX_COUNT:
-            raise AuCoreError(f"count must be between 1 and {MAX_COUNT}.")
+            raise AuCoreError(f"Argument `count` must be between 1 and {MAX_COUNT}.")
     query.append(("_count", str(count or DEFAULT_COUNT)))
     return query
 
