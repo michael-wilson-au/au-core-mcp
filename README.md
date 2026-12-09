@@ -81,6 +81,24 @@ claude mcp get au-core
 5. *"Search observations for this patient by both category and code."* The tool rejects this combination, and
    you can watch the LLM correct itself using the allowed list.
 
+## Error handling
+
+A search that AU Core does not define is rejected before any request is sent, with a list of what is allowed:
+
+```text
+search_condition(code="44054006", onset_date="ge2024-01-01T00:00:00+10:00")
+
+search_condition does not accept the argument combination [code, onset_date] ...
+Accepted by this server:
+  - patient, code
+  - patient, onset_date
+  - code
+  - onset_date
+  ...
+```
+
+Errors from the FHIR server, such as a 404 for an unknown id, are passed back unchanged.
+
 ## How it is built
 
 ```
